@@ -1,1 +1,22 @@
-
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "mexico-home-depot-mcp",
+    "title": "Home Depot Mexico MCP Server - Prices, Stock by Store & Deals",
+    "description": "MCP server and scraper for AI agents over the public Home Depot Mexico (homedepot.com.mx) catalog: product search, MXN prices and discounts, promo badges, units in stock at each of 145 stores, delivery days, specs, images, manuals, price monitoring and store directory. HTTP only, pay per call.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "usesStandbyMode": true,
+    "webServerMcpPath": "/mcp",
+    "minMemoryMbytes": 256,
+    "maxMemoryMbytes": 1024,
+    "meta": {
+        "generatedBy": "Claude Code with Claude Opus 5.5"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile"
+}

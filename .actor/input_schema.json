@@ -1,0 +1,104 @@
+{
+    "title": "Home Depot Mexico - batch run input",
+    "description": "Used for normal (non-MCP) runs that export Home Depot Mexico products to the dataset. MCP clients connect to the Standby URL /mcp and pass arguments per tool call instead. With no input, the run exports the first 48 results for 'taladro' at store 8702 (Coapa del Hueso, CDMX).",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "mode": {
+            "title": "Mode",
+            "type": "string",
+            "description": "search = keyword search, category = one Home Depot Mexico category id, products = a list of SKUs (part numbers) with full product sheets.",
+            "enum": ["search", "category", "products"],
+            "enumTitles": ["Keyword search", "Category", "SKU list"],
+            "default": "search",
+            "editor": "select"
+        },
+        "query": {
+            "title": "Search keywords",
+            "type": "string",
+            "description": "Words to search in the Home Depot Mexico catalog (Spanish works best), e.g. 'taladro inalámbrico', 'pintura vinílica', 'cemento gris'.",
+            "editor": "textfield",
+            "prefill": "taladro"
+        },
+        "categoryId": {
+            "title": "Category id",
+            "type": "string",
+            "description": "Home Depot Mexico category id (mode=category), e.g. 127008 for cordless drills. Get ids with the list_categories MCP tool.",
+            "editor": "textfield"
+        },
+        "partNumbers": {
+            "title": "Part numbers (SKUs) or product URLs",
+            "type": "array",
+            "description": "Home Depot Mexico SKUs such as 246787, or homedepot.com.mx product URLs (mode=products).",
+            "editor": "stringList"
+        },
+        "store": {
+            "title": "Store",
+            "type": "string",
+            "description": "Home Depot Mexico store number (e.g. 8772 Zapopan Acueducto), store name, city or state. Prices and stock are per store. Default 8702 (CDMX), the website's default store.",
+            "editor": "textfield",
+            "prefill": "8702"
+        },
+        "sort": {
+            "title": "Sort",
+            "type": "string",
+            "description": "Order of search results.",
+            "enum": ["relevance", "price_asc", "price_desc"],
+            "enumTitles": ["Relevance", "Price: low to high", "Price: high to low"],
+            "default": "relevance",
+            "editor": "select"
+        },
+        "brand": {
+            "title": "Brand",
+            "type": "string",
+            "description": "Exact brand filter, e.g. TRUPER, DEWALT, BOSCH, URREA.",
+            "editor": "textfield"
+        },
+        "minPrice": {
+            "title": "Min price (MXN)",
+            "type": "integer",
+            "description": "Minimum price in Mexican pesos.",
+            "minimum": 0,
+            "editor": "number"
+        },
+        "maxPrice": {
+            "title": "Max price (MXN)",
+            "type": "integer",
+            "description": "Maximum price in Mexican pesos.",
+            "minimum": 0,
+            "editor": "number"
+        },
+        "promotion": {
+            "title": "Deals only",
+            "type": "string",
+            "description": "Only products with this Home Depot Mexico promotion at the store.",
+            "enum": ["any", "lower_price", "special_buy", "clearance", "interest_free_months"],
+            "enumTitles": ["Any", "Precio aún más bajo", "Compra especial", "Gran remate", "Meses sin intereses"],
+            "default": "any",
+            "editor": "select"
+        },
+        "includeDetails": {
+            "title": "Include full product sheet",
+            "type": "boolean",
+            "description": "Add description, specifications, UPC, images and PDF manuals to each search row (one extra request per 25 products, same price per row).",
+            "default": false
+        },
+        "maxItems": {
+            "title": "Max products",
+            "type": "integer",
+            "description": "Maximum rows pushed to the dataset; each row is one charged product-result event.",
+            "default": 48,
+            "minimum": 1,
+            "maximum": 2000,
+            "editor": "number"
+        },
+        "proxyConfiguration": {
+            "title": "Proxy",
+            "type": "object",
+            "description": "Optional. Leave empty for direct requests. Use Apify residential proxy (country MX) only if homedepot.com.mx bot protection blocks the datacenter IP. Also applies to the Standby MCP server.",
+            "editor": "proxy",
+            "prefill": { "useApifyProxy": false }
+        }
+    },
+    "required": []
+}

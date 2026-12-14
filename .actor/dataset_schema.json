@@ -1,0 +1,181 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+            "part_number": {
+                "type": "string",
+                "description": "SKU"
+            },
+            "name": {
+                "type": "string",
+                "description": "Name"
+            },
+            "brand": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Brand"
+            },
+            "price": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Price MXN"
+            },
+            "list_price": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Regular price MXN"
+            },
+            "discount_pct": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Discount %"
+            },
+            "on_sale": {
+                "type": "boolean",
+                "description": "On sale"
+            },
+            "promotions": {
+                "type": "array",
+                "description": "Promotions"
+            },
+            "availability": {
+                "type": "string",
+                "description": "Availability"
+            },
+            "store_stock": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Store stock"
+            },
+            "market_stock": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Market stock"
+            },
+            "delivery_days": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Delivery days"
+            },
+            "rating": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Rating"
+            },
+            "review_count": {
+                "type": "integer",
+                "description": "Reviews"
+            },
+            "url": {
+                "type": "string",
+                "description": "URL"
+            },
+            "image_url": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Image"
+            },
+            "store_number": {
+                "type": "string",
+                "description": "Store number"
+            },
+            "store_name": {
+                "type": "string",
+                "description": "Store name"
+            },
+            "checked_at": {
+                "type": "string",
+                "description": "Checked at (UTC-6)"
+            }
+        },
+        "required": [
+            "part_number",
+            "name",
+            "url"
+        ]
+    },
+    "views": {
+        "overview": {
+            "title": "Products",
+            "transformation": {
+                "fields": [
+                    "image_url",
+                    "part_number",
+                    "name",
+                    "brand",
+                    "price",
+                    "list_price",
+                    "discount_pct",
+                    "availability",
+                    "store_stock",
+                    "store_name",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "image_url": {
+                        "label": "Image",
+                        "format": "image"
+                    },
+                    "url": {
+                        "label": "Link",
+                        "format": "link"
+                    },
+                    "part_number": {
+                        "label": "SKU"
+                    },
+                    "name": {
+                        "label": "Product"
+                    },
+                    "brand": {
+                        "label": "Brand"
+                    },
+                    "price": {
+                        "label": "Price (MXN)",
+                        "format": "number"
+                    },
+                    "list_price": {
+                        "label": "Regular (MXN)",
+                        "format": "number"
+                    },
+                    "discount_pct": {
+                        "label": "% off",
+                        "format": "number"
+                    },
+                    "availability": {
+                        "label": "Availability"
+                    },
+                    "store_stock": {
+                        "label": "Stock",
+                        "format": "number"
+                    },
+                    "store_name": {
+                        "label": "Store"
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Home Depot Mexico products",
+    "properties": {
+        "products": {
+            "type": "string",
+            "title": "Products (dataset)",
+            "description": "One row per Home Depot Mexico product with store price, discount, stock and URL.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        }
+    }
+}
