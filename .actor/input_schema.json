@@ -7,7 +7,7 @@
         "mode": {
             "title": "Mode",
             "type": "string",
-            "description": "search = keyword search, category = one Home Depot Mexico category id, products = a list of SKUs (part numbers) with full product sheets.",
+            "description": "search = keyword search, category = one Home Depot Mexico category id, products = a list of SKUs (part numbers) with full product sheets; fill Part numbers for it (if left empty, the keywords are searched instead).",
             "enum": ["search", "category", "products"],
             "enumTitles": ["Keyword search", "Category", "SKU list"],
             "default": "search",

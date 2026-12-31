@@ -469,6 +469,21 @@ async def _configure_proxy(inp: dict) -> None:
 async def run_batch(inp: dict) -> None:
     """Normal run: export one search, category or SKU list to the dataset, charged per row."""
     mode = inp.get("mode") or ("products" if inp.get("partNumbers") else "category" if inp.get("categoryId") else "search")
+    note = ""
+    if mode == "products" and not inp.get("partNumbers"):
+        # Common mistake: "SKU list" selected but only keywords (or a category) typed. Run what was typed.
+        if inp.get("categoryId"):
+            mode, note = "category", " (SKU list mode had no part numbers, so the category was used)"
+        elif inp.get("query"):
+            mode, note = "search", " (SKU list mode had no part numbers, so the keywords were searched)"
+        else:
+            raise QueryError(
+                "Mode is 'SKU list' but no part numbers were given. Add SKUs (e.g. 246787) or product URLs, "
+                "or switch Mode to 'Keyword search' and type a query."
+            )
+        Actor.log.warning("No partNumbers in mode=products; running mode=%s instead.", mode)
+    if mode == "category" and not inp.get("categoryId"):
+        raise QueryError("Mode is 'Category' but no category id was given. Get one with the list_categories MCP tool, e.g. 127008.")
     max_items = int(inp.get("maxItems") or 48)
     st = await hd.resolve_store(inp.get("store"))
     rows = []
@@ -505,6 +520,11 @@ async def run_batch(inp: dict) -> None:
             Actor.log.info("Charge limit reached after %d products; stopping cleanly.", pushed)
             break
     Actor.log.info("Pushed %d products (%s, store %s %s).", pushed, mode, st.store_number, st.name)
+    if pushed:
+        msg = f"Done: {pushed} products from store {st.store_number} {st.name}{note}."
+    else:
+        msg = f"No products found for this input at store {st.store_number} {st.name}{note}. Try other keywords or SKUs."
+    await Actor.set_status_message(msg, is_terminal=True)
 
 
 async def main() -> None:
@@ -513,7 +533,14 @@ async def main() -> None:
         await _configure_proxy(inp)
         try:
             if Actor.configuration.meta_origin != "STANDBY" and os.environ.get("HD_FORCE_MCP") != "1":
-                await run_batch(inp)
+                try:
+                    await run_batch(inp)
+                except QueryError as exc:  # bad input: clear message, no traceback, nothing charged
+                    Actor.log.error("Invalid input: %s", exc)
+                    await Actor.fail(exit_code=1, status_message=f"Invalid input: {exc}")
+                except HDError as exc:  # homedepot.com.mx unreachable or blocking
+                    Actor.log.error("%s", exc)
+                    await Actor.fail(exit_code=2, status_message=f"Home Depot Mexico did not answer: {exc}")
                 return
             await memory.load()
             try:

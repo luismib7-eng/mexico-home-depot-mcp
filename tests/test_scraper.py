@@ -437,3 +437,53 @@ async def test_live_lookup_detail_and_not_found():
         assert len(cats) > 500
     finally:
         await svc.client.aclose()
+
+
+# ----------------------------------------------------------------- batch mode input handling
+
+
+@pytest.fixture
+def batch(service, monkeypatch):
+    from src import main
+
+    pushed, status = [], {}
+
+    async def push_data(item, charged_event_name=None):
+        pushed.append(item)
+        return SimpleNamespace(event_charge_limit_reached=False)
+
+    async def set_status_message(msg, is_terminal=None):
+        status["msg"], status["terminal"] = msg, is_terminal
+
+    monkeypatch.setattr(main, "hd", service)
+    monkeypatch.setattr(main.Actor, "push_data", push_data)
+    monkeypatch.setattr(main.Actor, "set_status_message", set_status_message)
+    return main, pushed, status
+
+
+async def test_batch_products_mode_without_skus_searches_keywords(batch):
+    # Real failing input from run Zh5wPsMayduIBEXjX (2026-12-31): mode=products, query only.
+    main, pushed, status = batch
+    await main.run_batch({"includeDetails": False, "mode": "products", "proxyConfiguration": {"useApifyProxy": False},
+                          "query": "taladro", "store": "8702", "sort": "relevance", "promotion": "any", "maxItems": 48})
+    assert len(pushed) == 4 and pushed[0]["part_number"] == "246869"
+    assert status["terminal"] is True and "keywords were searched" in status["msg"]
+
+
+async def test_batch_products_mode_with_nothing_is_clear_error(batch):
+    main, pushed, _ = batch
+    with pytest.raises(QueryError, match="no part numbers"):
+        await main.run_batch({"mode": "products", "store": "8702"})
+    assert pushed == []
+
+
+async def test_batch_products_mode_with_skus(batch):
+    main, pushed, status = batch
+    await main.run_batch({"mode": "products", "partNumbers": ["246787", "999999999"], "store": "8772"})
+    assert [p["part_number"] for p in pushed] == ["246787"] and status["msg"].startswith("Done: 1 products")
+
+
+async def test_batch_no_results_status(batch):
+    main, pushed, status = batch
+    await main.run_batch({"mode": "search", "query": "zzqxwvkjqq", "store": "8772"})
+    assert pushed == [] and status["msg"].startswith("No products found")
